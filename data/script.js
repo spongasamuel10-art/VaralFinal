@@ -78,7 +78,7 @@
     ui.progress.style.width=pos==='recolhidas'?'0%':pos==='estendidas'?'100%':'0%';
     ui.mode.textContent=modo==='automatico'?'MODO AUTOMÁTICO':modo==='manual'?'MODO MANUAL':'PAUSADO';
     ui.mode.className='mode-tag'+(modo==='automatico'?'':' manual')+(modo==='pausado'?' paused':'');
-    $('rain-protection-status').textContent=falha?'Bloqueada por falha':modo==='automatico'?'Ativa — recolhe ao chover; reabre após 60 s secos': 'Pausada — use o comando de movimento para retomar';
+    $('rain-protection-status').textContent=falha?'Bloqueada por falha':modo==='automatico'?'Ativa — recolhe ao chover; reabre após 5 s secos': 'Pausada — use o comando de movimento para retomar';
     
     ui.main.disabled=ocupada||falha;
     ui.stop.disabled=ocupada||(!mov&&modo==='pausado');

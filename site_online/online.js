@@ -123,7 +123,7 @@ function renderizar(s){
   $('varal-progress').style.width=pos==='estendidas'?'100%':'0%';
   $('mode-badge').textContent=s.modo==='automatico'?'MODO AUTOMÁTICO':s.modo==='manual'?'MODO MANUAL':'PAUSADO';
   $('mode-badge').className='mode-tag'+(s.modo==='automatico'?'':' manual')+(s.modo==='pausado'?' paused':'');
-    $('rain-protection-status').textContent=falha?'Bloqueada por falha':s.modo==='automatico'?'Ativa — recolhe ao chover; reabre após 60 s secos': 'Pausada — use o comando de movimento para retomar';
+    $('rain-protection-status').textContent=falha?'Bloqueada por falha':s.modo==='automatico'?'Ativa — recolhe ao chover; reabre após 5 s secos': 'Pausada — use o comando de movimento para retomar';
   $('tempo-aberto-24h').textContent=fmt(s.tempo_estendido_ms);
   $('tempo-fechado-24h').textContent=fmt(s.tempo_recolhido_ms);
   $('sem-atual-aberto').textContent=`${Number(s.acionamentos||0)} acionamentos`;

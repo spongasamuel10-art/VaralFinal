@@ -18,7 +18,7 @@ constexpr bool FC_ESTENDIDO_ATIVO_EM_LOW = true;
 
 constexpr uint32_t FILTRO_CHUVA_MS = 100;
 constexpr uint32_t FILTRO_FC_MS = 25;
-constexpr uint32_t SECO_PARA_ESTENDER_MS = 60000UL;
+constexpr uint32_t SECO_PARA_ESTENDER_MS = 5000UL;
 constexpr uint32_t PAUSA_ENTRE_REVERTER_MS = 350UL;
 constexpr uint32_t LIBERAR_FC_PARTIDA_MS = 1200UL;
 constexpr uint32_t TEMPO_MAX_MOTOR_MS = 4000UL; // inicial; medir o curso real
