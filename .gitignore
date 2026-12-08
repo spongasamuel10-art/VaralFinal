@@ -12,22 +12,3 @@ servidor/credenciais/
 # Nunca distribuir ou comitar credenciais reais
 .firebase/
 firebase-debug.log
-
-# Credenciais privadas
-secrets.h
-.env
-.env.*
-*serviceAccount*.json
-
-# PlatformIO
-.pio/
-
-# VS Code
-.vscode/
-
-# Dependências
-node_modules/
-
-# Firebase
-.firebase/
-firebase-debug.log

@@ -112,16 +112,7 @@
 <details class="control-diagnostics" id="control-diagnostics"><summary>Segurança e diagnóstico</summary><div class="diagnostics-content"><div class="control-actions"><button class="btn-clear-fault" disabled="" id="btn-clear-fault" type="button"><i data-lucide="rotate-ccw"></i> LIMPAR FALHA</button></div><p aria-live="polite" class="command-feedback" id="command-feedback" role="status">Sem conexão com a ESP32.</p><p class="safety-note">O comando PARAR pelo site não substitui o corte físico de alimentação do motor.</p></div></details>
 <!-- Configurações Rápidas (Switches) -->
 <div class="settings-list">
-<label class="switch-row" for="check-auto">
-<div class="switch-info">
-<span class="switch-title">Proteção automática contra chuva</span>
-<span class="switch-desc">Recolhe ao chover e estende após 60 segundos secos</span>
-</div>
-<div class="toggle-switch">
-<input disabled="" id="check-auto" type="checkbox"/>
-<span class="slider"></span>
-</div>
-</label>
+<div class="switch-row"><div class="switch-info"><span class="switch-title">Proteção automática contra chuva</span><span class="switch-desc" id="rain-protection-status">Aguardando ESP32...</span></div></div>
 </div>
 </section>
 <!-- Card 3: Estatísticas e Eficiência de Secagem -->

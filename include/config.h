@@ -3,10 +3,10 @@
 
 // HARDWARE R5D (mantido na integracao R5E)
 // Cada GPIO vai a base de um BC337 por resistor de 2,2 kΩ;
-// pull-down de 10 kΩ da base ao GND. Coletor -> entrada IN1/IN2 do rele;
+// pull-down de 10 kΩ da base ao GND. Coletor -> entrada IN7/IN8 do rele;
 // emissor -> GND do controle. O rele DEVE ter entrada ativa em LOW.
-constexpr uint8_t PIN_RECOLHER = 25; // BC337 Q1 -> IN1 / K1
-constexpr uint8_t PIN_ESTENDER = 26; // BC337 Q2 -> IN2 / K2
+constexpr uint8_t PIN_RECOLHER = 25; // BC337 Q1 -> IN7 / K7
+constexpr uint8_t PIN_ESTENDER = 26; // BC337 Q2 -> IN8 / K8
 constexpr uint8_t PIN_CHUVA = 27;    // DO do FC-37/LM393, alimentado 3V3
 constexpr uint8_t PIN_FC_RECOLHIDO = 32; // OUT endstop EXTERNO
 constexpr uint8_t PIN_FC_ESTENDIDO = 33; // OUT endstop INTERNO

@@ -9,7 +9,7 @@
     boxVaral: $('box-varal'), boxSensor: $('box-sensor'),
     progress: $('varal-progress'), percent: $('visualizer-percent'),
     main: $('btn-toggle-varal'), stop: $('btn-stop'), clearFault: $('btn-clear-fault'),
-    automatic: $('check-auto'), msg: $('command-feedback'),
+    msg: $('command-feedback'),
     log: $('event-logs'), clearLogs: $('btn-clear-logs'),
     rainTime: $('temp'), rainDesc: $('weather-desc'),
     rainValue: $('rain-prob'), motorValue: $('wind-speed'), updated: $('weather-updated'),
@@ -61,7 +61,7 @@
     ui.badge.classList.toggle('offline',!atual);
     ui.conn.textContent=atual?'ESP32 conectada':'ESP32 desconectada';
     if(!atual){
-      ui.main.disabled=true;ui.stop.disabled=true;ui.clearFault.disabled=true;ui.automatic.disabled=true;
+      ui.main.disabled=true;ui.stop.disabled=true;ui.clearFault.disabled=true;
       ui.position.textContent='Sem conexão';
       // Os dados meteorologicos externos são independentes da conectividade dos sensores.
     }
@@ -78,8 +78,8 @@
     ui.progress.style.width=pos==='recolhidas'?'0%':pos==='estendidas'?'100%':'0%';
     ui.mode.textContent=modo==='automatico'?'MODO AUTOMÁTICO':modo==='manual'?'MODO MANUAL':'PAUSADO';
     ui.mode.className='mode-tag'+(modo==='automatico'?'':' manual')+(modo==='pausado'?' paused':'');
-    ui.automatic.checked=modo==='automatico';
-    ui.automatic.disabled=ocupada||falha;
+    $('rain-protection-status').textContent=falha?'Bloqueada por falha':modo==='automatico'?'Ativa — recolhe ao chover; reabre após 60 s secos': 'Pausada — use o comando de movimento para retomar';
+    
     ui.main.disabled=ocupada||falha;
     ui.stop.disabled=ocupada||(!mov&&modo==='pausado');
     ui.clearFault.disabled=ocupada||!falha;
@@ -149,7 +149,7 @@
   }
   async function comando(acao) {
     if(!conectado||ocupada) return;
-    ocupada=true;ui.main.disabled=true;ui.stop.disabled=true;ui.automatic.disabled=true;ui.clearFault.disabled=true;
+    ocupada=true;ui.main.disabled=true;ui.stop.disabled=true;ui.clearFault.disabled=true;
     try {
       const ret=await requisitar('/api/cmd?acao='+encodeURIComponent(acao),{method:'POST'});
       notificar(ret.msg||'Comando aceito pela ESP32');
@@ -167,7 +167,6 @@
   });
   ui.stop.addEventListener('click',()=>comando('parar'));
   ui.clearFault.addEventListener('click',()=>comando('limpar'));
-  ui.automatic.addEventListener('change',()=>comando(ui.automatic.checked?'automatico':'manual'));
   ui.clearLogs.addEventListener('click',async()=>{
     if(!conectado) return;
     await comando('limpar_historico');seqEventos=-1;await eventos();

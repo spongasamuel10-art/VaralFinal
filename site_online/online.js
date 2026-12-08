@@ -105,7 +105,7 @@ function eventosTela(val){
 }
 function desativarComandos(motivo){
   controleLiberado=false;
-  ['btn-toggle-varal','btn-stop','btn-clear-fault','btn-clear-logs','check-auto'].forEach(id=>$(id).disabled=true);
+  ['btn-toggle-varal','btn-stop','btn-clear-fault','btn-clear-logs'].forEach(id=>$(id).disabled=true);
   if(motivo)$('command-feedback').textContent=motivo;
 }
 function renderizar(s){
@@ -123,7 +123,7 @@ function renderizar(s){
   $('varal-progress').style.width=pos==='estendidas'?'100%':'0%';
   $('mode-badge').textContent=s.modo==='automatico'?'MODO AUTOMÁTICO':s.modo==='manual'?'MODO MANUAL':'PAUSADO';
   $('mode-badge').className='mode-tag'+(s.modo==='automatico'?'':' manual')+(s.modo==='pausado'?' paused':'');
-  $('check-auto').checked=s.modo==='automatico';
+    $('rain-protection-status').textContent=falha?'Bloqueada por falha':s.modo==='automatico'?'Ativa — recolhe ao chover; reabre após 60 s secos': 'Pausada — use o comando de movimento para retomar';
   $('tempo-aberto-24h').textContent=fmt(s.tempo_estendido_ms);
   $('tempo-fechado-24h').textContent=fmt(s.tempo_recolhido_ms);
   $('sem-atual-aberto').textContent=`${Number(s.acionamentos||0)} acionamentos`;
@@ -142,7 +142,6 @@ function renderizar(s){
   $('btn-stop').disabled=!recente||enviando;
   $('btn-clear-fault').disabled=!recente||enviando||!falha||!controleLiberado;
   $('btn-clear-logs').disabled=!recente||enviando;
-  $('check-auto').disabled=!recente||enviando||falha||!controleLiberado;
   if(falha && $('control-diagnostics') && !$('control-diagnostics').open)$('control-diagnostics').open=true;
   if(!enviando)$('command-feedback').textContent=!controleLiberado?
     'Somente leitura e PARAR disponíveis até o hardware ser validado e HARDWARE_VALIDADO=true.':
@@ -270,7 +269,6 @@ $('btn-toggle-varal').addEventListener('click',()=>{
 $('btn-stop').addEventListener('click',()=>enviarComando('parar'));
 $('btn-clear-fault').addEventListener('click',()=>enviarComando('limpar'));
 $('btn-clear-logs').addEventListener('click',()=>enviarComando('limpar_historico'));
-$('check-auto').addEventListener('change',e=>enviarComando(e.target.checked?'automatico':'manual'));
 
 mudarModo(false);refreshIcons();
 (()=>{

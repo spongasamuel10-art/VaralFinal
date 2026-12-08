@@ -16,7 +16,7 @@ String bootId; // identificador aleatorio de cada inicializacao; evita replay re
 
 enum class Modo : uint8_t { Pausado, Manual, Automatico };
 enum class Direcao : uint8_t { Parado, Recolher, Estender };
-Modo modo = Modo::Pausado; // partida segura: nenhum movimento antes de habilitar
+Modo modo = HARDWARE_VALIDADO ? Modo::Automatico : Modo::Pausado;
 Direcao motor = Direcao::Parado;
 Direcao agendado = Direcao::Parado;
 uint32_t agendadoEm = 0;
@@ -26,6 +26,7 @@ uint32_t ultimoContadorEm = 0;
 bool saidaDoFcOrigem = true;
 bool fcOrigemAtivo = false;
 bool homingAuto = false;
+bool reabrirAposChuva = false;
 bool falha = false;
 String mensagemFalha;
 uint32_t totalEstendidoMs = 0;
@@ -115,7 +116,7 @@ void registrarFalha(const String& causa) {
 
 // Prepara um sentido, deixando AMBOS os relés OFF durante o tempo morto.
 void solicitar(Direcao destino, uint32_t agora) {
-  if (falha) return;
+  if (falha || !HARDWARE_VALIDADO) return;
   if (destino == Direcao::Parado) { pararTudo(); return; }
   if (destino == Direcao::Estender && chuva.ativo) return;
   if ((destino == Direcao::Recolher && fcRec.ativo) ||
@@ -182,17 +183,19 @@ void controle(uint32_t agora) {
 
   // Atualizar a intenção automática ANTES de ligar um motor agendado.
   // Prevenimos estender se a chuva apareceu durante o tempo morto.
-  if (modo == Modo::Automatico) {
+  if (HARDWARE_VALIDADO && modo == Modo::Automatico) {
     if (chuva.ativo) {
+      if (!fcRec.ativo) reabrirAposChuva = true;
       homingAuto = !fcRec.ativo;
       if (!fcRec.ativo) solicitar(Direcao::Recolher, agora);
     } else if (homingAuto) {
       if (fcRec.ativo) homingAuto = false;
       else solicitar(Direcao::Recolher, agora);
-    } else if (fcRec.ativo && secoDesde != 0 &&
+    } else if (reabrirAposChuva && fcRec.ativo && secoDesde != 0 &&
                (uint32_t)(agora - secoDesde) >= SECO_PARA_ESTENDER_MS) {
       solicitar(Direcao::Estender, agora);
     }
+    if (!chuva.ativo && fcEst.ativo) reabrirAposChuva = false;
   }
 
   if (agendado != Direcao::Parado && motor == Direcao::Parado &&
@@ -302,7 +305,7 @@ String construirLegacyJson() {
 int executarAcao(const String& acao, String& msg) {
   const uint32_t agora = millis();
   if (acao == "parar") {
-    pararTudo(); modo = Modo::Pausado; homingAuto = false;
+    pararTudo(); modo = Modo::Pausado; homingAuto = false; reabrirAposChuva = false;
     registrar("Parada solicitada pelo operador");
     msg="Motor parado e automacao pausada"; return 200;
   }
@@ -316,34 +319,29 @@ int executarAcao(const String& acao, String& msg) {
     return 423;
   }
   if (acao == "limpar") {
-    pararTudo();modo=Modo::Pausado;homingAuto=false;
+    pararTudo();modo=Modo::Pausado;homingAuto=false;reabrirAposChuva=false;
     if(fcRec.ativo&&fcEst.ativo){msg="Conflito entre fins de curso";return 409;}
     falha=false;mensagemFalha="";
     registrar("Falha limpa; sistema permanece pausado");
     msg="Falha limpa; motor desligado";return 200;
   }
   if(falha){msg="Falha ativa. Verifique e limpe antes de operar";return 409;}
-  if(acao=="automatico") {
+  if(acao=="automatico" || acao=="manual") {
     pararTudo();modo=Modo::Automatico;
-    homingAuto=!(fcRec.ativo||fcEst.ativo);
+    homingAuto=false;
     secoDesde=chuva.ativo?0:agora;
     registrar("Modo automatico ativado");
     msg="Modo automatico ativado";return 200;
   }
-  if(acao=="manual") {
-    pararTudo();modo=Modo::Manual;homingAuto=false;
-    registrar("Modo manual ativado");
-    msg="Modo manual ativado; motor parado";return 200;
-  }
   if(acao=="recolher") {
-    modo=Modo::Manual;homingAuto=false;
+    modo=Modo::Automatico;homingAuto=false;reabrirAposChuva=false;
     solicitar(Direcao::Recolher,agora);
     registrar("Comando manual: recolher");
     msg=fcRec.ativo?"Varal ja esta recolhido":"Recolhimento solicitado";return 200;
   }
   if(acao=="estender") {
     if(chuva.ativo){msg="Chuva detectada: nao e permitido estender";return 409;}
-    modo=Modo::Manual;homingAuto=false;
+    modo=Modo::Automatico;homingAuto=false;reabrirAposChuva=false;
     solicitar(Direcao::Estender,agora);
     registrar("Comando manual: estender");
     msg=fcEst.ativo?"Varal ja esta estendido":"Extensao solicitada";return 200;
@@ -415,7 +413,7 @@ void setup() {
   secoDesde = chuva.ativo ? 0 : agora;
   ultimoContadorEm = agora;
   bootId = String(esp_random(),HEX) + "-" + String(esp_random(),HEX);
-  registrar("R6 remota iniciada em modo PAUSADO");
+  registrar(HARDWARE_VALIDADO ? "R7: protecao de chuva ativa" : "R7: hardware bloqueado");
   if (fcRec.ativo && fcEst.ativo) registrarFalha("Dois fins de curso ativos na inicializacao");
 
   if (!LittleFS.begin(false)) {

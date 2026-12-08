@@ -1,0 +1,13 @@
+R7 — PROTEÇÃO AUTOMÁTICA SEM INTERRUPTOR NO SITE
+Base: Varal_SENAI_R6_TRUE.zip.
+
+1. Desligue a fonte do motor antes de atualizar.
+2. Preserve o include/secrets.h privado do projeto que já funciona. Este ZIP não contém esse arquivo. Preserve também sua senha AP em include/config.h, se alterada.
+3. Abra a pasta extraída no VS Code/PlatformIO. Execute Build e Upload (pio run; pio run -t upload).
+4. No terminal da pasta extraída, publique apenas o Hosting: firebase deploy --only hosting. Não é necessário alterar as regras do banco. Para o site local da ESP32, execute também pio run -t uploadfs.
+5. Atualize a página (Ctrl+F5). O interruptor foi substituído por um indicador de estado.
+6. Com a fonte do motor desligada, teste os relés, o sensor e os fins de curso. Só depois de confirmar os sentidos e o corte físico, teste o motor sob supervisão.
+
+Comportamento: com HARDWARE_VALIDADO=true, a proteção inicia ativa e os comandos manuais de movimento não a desativam. Chuva recolhe o varal mesmo sem internet. Depois de um recolhimento por chuva, 60 segundos secos permitem a extensão automática. Recolhimento manual em tempo seco não provoca reabertura automática. PARAR e falhas têm prioridade e suspendem a automação; após limpar uma falha, um comando de movimento retoma a proteção. Reiniciar a ESP32 com hardware validado volta a habilitar a proteção; pode haver movimento se o sensor estiver molhado. Não reinicie durante manutenção com o motor alimentado.
+
+Pinagem, tempo máximo de 4 s, intertravamento e fins de curso preservados. O tempo máximo deve ser validado com o percurso real. JavaScript verificado sintaticamente; firmware não compilado nem testado em hardware neste ambiente.

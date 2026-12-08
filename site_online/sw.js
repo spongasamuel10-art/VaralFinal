@@ -1,5 +1,5 @@
 // R6 — cache somente estaticos; Auth e dados Firebase nunca sao armazenados pelo PWA.
-const CACHE='varal-r6-firebase-1';
+const CACHE='varal-r7-firebase-1';
 const STATIC=['./','./index.html','./style.css','./icons.js','./online.js','./config.js','./manifest.json','./icons/varal-192.png','./icons/varal-512.png','./img/logo-site.png','./img/logo-app.png'];
 const allowed = new Set(STATIC.map(p=>new URL(p,self.registration.scope).pathname));
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(STATIC)));self.skipWaiting();});
